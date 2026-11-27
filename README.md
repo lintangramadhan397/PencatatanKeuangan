@@ -25,6 +25,12 @@ Aplikasi pencatatan keuangan pribadi dengan dua peran: **admin** (mengelola sist
 - Daftar pengguna: cari, detail, blokir/aktifkan, hapus
 - Kelola kategori dan kotak masuk pesan bantuan
 
+## Screenshot aplikasi
+
+| Dashboard admin | Dashboard klien |
+|---|---|
+| ![Dashboard admin](docs/screenshots/dashboard-admin.png) | ![Dashboard klien](docs/screenshots/dashboard-klien.png) |
+
 ## Cara menjalankan
 
 Prasyarat: XAMPP (Apache + PHP 8 + MySQL/MariaDB) dan Node.js 20.19+ (dibutuhkan Vite 7).
