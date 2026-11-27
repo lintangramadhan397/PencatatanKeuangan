@@ -1,0 +1,15 @@
+# Dependensi & hasil build frontend
+frontend/node_modules/
+frontend/dist/
+
+# Artefak lokal alat pengembangan
+.freebuff/
+*.log
+
+# Screenshot review UI di root proyek (artefak pengujian, bukan aset aplikasi).
+# Aset yang dipakai aplikasi ada di assets/ dan frontend/src/.
+/*.png
+
+# Dump backup database berisi data pribadi klien & hash password.
+# database.sql (skema + akun default) tetap ikut karena aman dibagikan.
+db_keuangan_backup_*.sql

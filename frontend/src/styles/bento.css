@@ -1,0 +1,212 @@
+/* ===== Bento dashboard: dipakai DashboardKlien dan DashboardAdmin ===== */
+
+.bento-page {
+  --ink: #0f172a;
+  --muted: #64748b;
+  --faint: #7c8ba1;
+  --line: #e6ecf4;
+  --accent: #0ea5e9;
+}
+
+.bento-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.bento-eyebrow,
+.tile-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--faint);
+}
+
+.bento-head h2 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-top: 0.2rem;
+}
+
+.bento-sub {
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.bento-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.bento-pill:hover {
+  background: #1e293b;
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.tile {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 40px -32px rgba(15, 23, 42, 0.45);
+}
+
+.tile-saldo {
+  grid-column: span 7;
+}
+
+.tile-anggaran {
+  grid-column: span 5;
+}
+
+.tile-tren {
+  grid-column: span 8;
+}
+
+.tile-kategori {
+  grid-column: span 4;
+}
+
+.tile-bar {
+  grid-column: span 4;
+}
+
+.tile-perbandingan {
+  grid-column: span 8;
+}
+
+.tile-statistik,
+.tile-form,
+.tile-transaksi,
+.tile-pengguna {
+  grid-column: span 12;
+}
+
+.tile-kelola {
+  grid-column: span 5;
+}
+
+.tile-pesan {
+  grid-column: span 7;
+}
+
+/* Kolom flex agar isi tile bisa mengisi tinggi baris grid. */
+.tile-saldo,
+.tile-kategori,
+.tile-bar {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Komponen lama membawa kartu sendiri; di dalam tile kartunya dilebur. */
+.tile .chart-box,
+.tile .table-box,
+.tile .form-box {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tile .chart-box h3,
+.tile .table-header h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+  color: var(--ink);
+  margin-bottom: 0.15rem;
+}
+
+.tile .table-header {
+  margin-bottom: 1rem;
+}
+
+.tile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tile-judul {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tile-sub {
+  margin: 0.15rem 0 1rem;
+  font-size: 0.8rem;
+  color: var(--faint);
+}
+
+@media (max-width: 1180px) {
+  .tile-saldo,
+  .tile-anggaran,
+  .tile-tren,
+  .tile-perbandingan,
+  .tile-transaksi,
+  .tile-statistik,
+  .tile-form,
+  .tile-pengguna {
+    grid-column: span 12;
+  }
+
+  .tile-kategori,
+  .tile-bar {
+    grid-column: span 6;
+  }
+
+  .tile-kelola,
+  .tile-pesan {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 780px) {
+  /* Padding halaman 2rem (dari assets/style.css) terlalu lebar di HP;
+     kurangi khusus dashboard supaya kartu tabel dapat lebar penuh. */
+  .container.bento-page {
+    padding: 1rem 0.75rem;
+  }
+
+  .tile {
+    grid-column: 1 / -1;
+    padding: 1rem;
+    border-radius: 14px;
+  }
+}
+
+@media (max-width: 430px) {
+  .container.bento-page {
+    padding: 0.85rem 0.5rem;
+  }
+
+  .tile {
+    padding: 0.85rem;
+  }
+}

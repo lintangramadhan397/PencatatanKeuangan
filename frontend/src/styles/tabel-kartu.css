@@ -1,0 +1,440 @@
+/* ===== Tabel lebar menjadi kartu bertumpuk di layar kecil =====
+   Dipakai TransaksiTable, PesanInbox, dan UserTable. Aturan di sini hanya
+   struktural; urutan dan penekanan tiap kolom diatur komponen masing-masing. */
+
+@media (max-width: 860px) {
+  .tabel-kartu thead {
+    display: none;
+  }
+
+  .tabel-kartu,
+  .tabel-kartu tbody,
+  .tabel-kartu tfoot {
+    display: block;
+    width: 100%;
+  }
+
+  .tabel-kartu tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.65rem;
+    border: 1px solid #e6ecf4;
+    border-radius: 14px;
+    background: #ffffff;
+  }
+
+  .tabel-kartu td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: auto;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    font-size: 0.88rem;
+    color: #475569;
+  }
+
+  /* Label kolom pindah ke tiap isian, diambil dari data-label. */
+  .tabel-kartu td[data-label]::before {
+    content: attr(data-label);
+    flex: none;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #7c8ba1;
+  }
+
+  .tabel-kartu tr.baris-kosong {
+    display: block;
+    padding: 1.5rem 1rem;
+    border-style: dashed;
+    background: #fbfcfe;
+    text-align: center;
+    font-size: 0.88rem;
+    color: #64748b;
+  }
+
+  .tabel-kartu tr.baris-kosong td {
+    display: block;
+    width: 100%;
+    color: inherit;
+  }
+
+  .tabel-kartu td.sel-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1 1 100%;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  /* Sel kosong (mis. kolom Perubahan di baris Total) tidak perlu jadi baris. */
+  .tabel-kartu td.sel-kosong:empty {
+    display: none;
+  }
+
+  /* Target sentuh minimal 44px, termasuk tautan aksi seperti Detail. */
+  .tabel-kartu td.sel-aksi button,
+  .tabel-kartu td.sel-aksi .tombol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 88px;
+    margin: 0;
+    padding: 0 1rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+}
+
+/* Di HP sempit (<=430px) tombol aksi berbagi lebar baris secara merata,
+   sehingga 3 tombol seperti Detail/Blokir/Hapus tetap satu baris 44px. */
+@media (max-width: 430px) {
+  .tabel-kartu td.sel-aksi {
+    gap: 0.5rem;
+  }
+
+  .tabel-kartu td.sel-aksi button,
+  .tabel-kartu td.sel-aksi .tombol {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 0.4rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* Di bawah 360px tiga tombol tidak lagi muat sebaris; biarkan pecah dua baris
+   tapi tetap mengisi lebar kartu supaya label seperti "Detail" tidak terpotong. */
+@media (max-width: 359px) {
+  .tabel-kartu td.sel-aksi button,
+  .tabel-kartu td.sel-aksi .tombol {
+    flex: 1 1 0;
+    min-width: 72px;
+  }
+}
+
+/* ===== Baris daftar (ala Linear) =====
+   Dipakai TransaksiTable, UserTable, PesanInbox, dan KategoriManager.
+   Header lengket + baris dua tingkat + nominal tabular rata kanan. */
+
+.list-scroll {
+  position: relative;
+}
+
+.list-row {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.list-row th {
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid #e6ecf4;
+  background: #f9fafc;
+  color: #7c8ba1;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.list-row th.th-nominal {
+  text-align: right;
+}
+
+.list-row td {
+  padding: 0.8rem 0.85rem;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.list-row tbody tr {
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.list-row tbody tr:hover,
+.list-row tbody tr:focus-within {
+  background: #f8fafc;
+}
+
+.list-row tbody tr:focus-within {
+  box-shadow: inset 3px 0 0 #0ea5e9;
+}
+
+.list-row tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.angka {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  white-space: nowrap;
+}
+
+.list-row .sel-nominal {
+  text-align: right;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Identitas: avatar inisial + dua baris teks. */
+.sel-identitas {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #eef2f7;
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.list-row tbody tr:hover .avatar,
+.list-row tbody tr:focus-within .avatar {
+  background: #e0e7ff;
+  color: #3730a3;
+  transform: translateY(-1px);
+}
+
+.sel-teks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.sel-judul {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.sel-sub {
+  color: #7c8ba1;
+  font-size: 0.76rem;
+}
+
+/* Pencarian berikon untuk daftar (TransaksiTable, UserTable). */
+.cari-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cari-ikon {
+  position: absolute;
+  left: 0.7rem;
+  color: #94a3b8;
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+.cari-field input {
+  width: 260px;
+  max-width: 100%;
+  padding-left: 2rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.cari-field input:focus {
+  outline: none;
+  border-color: #3c8dbc;
+  box-shadow: 0 0 0 3px rgba(60, 141, 188, 0.15);
+}
+
+/* Aksi baris: satu aturan hover/focus untuk semua tabel daftar. */
+.list-row .sel-aksi button,
+.list-row .sel-aksi .tombol {
+  transition: filter 0.15s, transform 0.1s;
+}
+
+.list-row .sel-aksi button:hover,
+.list-row .sel-aksi .tombol:hover {
+  filter: brightness(0.94);
+  transform: translateY(-1px);
+}
+
+.list-row .sel-aksi button:focus-visible,
+.list-row .sel-aksi .tombol:focus-visible {
+  outline: 2px solid #0ea5e9;
+  outline-offset: 2px;
+}
+
+/* Header lengket hanya bila daftar benar-benar bisa digulir (desktop). */
+@media (min-width: 861px) {
+  .list-scroll {
+    max-height: min(72vh, 660px);
+    overflow: auto;
+    border-radius: 12px;
+  }
+
+  .list-row thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: inset 0 -1px 0 #e6ecf4;
+  }
+}
+
+/* ===== Skeleton loading ===== */
+.sk {
+  display: inline-block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef2f7 25%, #f6f8fb 37%, #eef2f7 63%);
+  background-size: 400% 100%;
+  animation: sk-shimmer 1.4s ease infinite;
+}
+
+@keyframes sk-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* Flex ada di wrapper, bukan di td: td tetap table-cell agar baris
+   skeleton selebar tabel di desktop. */
+.sk-isi {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.sk-avatar {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.sk-teks {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.sk-bar {
+  height: 0.55rem;
+}
+
+.sk-judul {
+  width: min(42%, 220px);
+}
+
+.sk-sub {
+  width: min(26%, 140px);
+  height: 0.45rem;
+}
+
+.sk-nominal {
+  flex: none;
+  width: 84px;
+  margin-left: auto;
+  height: 0.7rem;
+}
+
+/* Angka besar di kartu ringkasan (DetailUserView); tinggi mengikuti .card p. */
+.sk-nilai {
+  display: block;
+  width: min(9rem, 70%);
+  height: 2.3125rem;
+}
+
+/* ===== Empty state dengan CTA ===== */
+.kosong {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.kosong-ikon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 0.25rem;
+  border-radius: 14px;
+  background: #f1f5f9;
+  font-size: 1.4rem;
+}
+
+.kosong-judul {
+  color: #0f172a;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.kosong-teks {
+  max-width: 36ch;
+  color: #64748b;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.kosong-cta {
+  margin-top: 0.6rem;
+}
+
+@media (max-width: 860px) {
+  /* Kartu sudah punya bingkai sendiri; garis sel tidak diperlukan. */
+  .tabel-kartu.list-row td {
+    border-bottom: 0;
+  }
+
+  .tabel-kartu.list-row tr.baris-kosong {
+    padding: 0.5rem;
+  }
+
+  .tabel-kartu td .sel-identitas {
+    width: 100%;
+  }
+
+  /* Dua baris identitas tetap tampil: kolom duplikatnya sudah dihapus. */
+  .tabel-kartu .sel-sub {
+    white-space: normal;
+  }
+
+  .cari-field,
+  .cari-field input {
+    width: 100%;
+  }
+
+  .tabel-kartu .baris-skeleton td,
+  .tabel-kartu .sk-isi {
+    width: 100%;
+  }
+
+  /* CTA empty state juga target sentuh, samakan minimal 44px seperti tombol kartu. */
+  .kosong-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 1.1rem;
+  }
+}
