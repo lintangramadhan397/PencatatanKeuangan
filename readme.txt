@@ -363,7 +363,14 @@ auth/logout.php                  |  ya   |  ya   | ya (tanpa efek)
 6. Grafik memerlukan akses internet (Chart.js dari CDN).
 7. config/koneksi.php memakai user root tanpa password - sesuai
    lingkungan XAMPP lokal, jangan dipakai apa adanya di hosting.
-8. Folder project ini belum menjadi repository Git.
+8. Folder project ini sudah menjadi repository Git dan terhubung ke
+   GitHub di branch main:
+   https://github.com/lintangramadhan397/PencatatanKeuangan.git
+   Yang di-commit hanya kode sumber dan dokumentasi. File yang
+   diabaikan lewat .gitignore: frontend/node_modules/, frontend/dist/,
+   *.log, screenshot uji di root (/*.png), dan db_keuangan_backup_*.sql
+   (berisi data asli, jangan diunggah). Gambar di docs/screenshots/
+   tetap ikut karena aturan /*.png hanya berlaku untuk root.
 
 ------------------------------------------------------------------------
 15. BACKUP & RESTORE DATABASE
