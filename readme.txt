@@ -15,8 +15,11 @@ database, dan alur program dari halaman dibuka sampai session ditutup.
 1. KEBUTUHAN SISTEM
 ------------------------------------------------------------------------
 - XAMPP (Apache + PHP 8 + MySQL/MariaDB)  -> diuji pada PHP 8.2.12
+- Node.js 20.19+ atau 22.12+ beserta npm -> hanya untuk frontend
+  SPA Vue 3 + Vite (bagian 16); aplikasi PHP lama tidak membutuhkannya
 - Browser apa pun
-- Koneksi internet hanya untuk grafik Chart.js (dimuat dari CDN)
+- Koneksi internet hanya untuk grafik Chart.js di dashboard PHP lama
+  (dimuat dari CDN). Grafik SPA dibuat lokal, tidak butuh internet.
 
 
 ------------------------------------------------------------------------
@@ -36,6 +39,9 @@ Akun admin TIDAK bisa dibuat dari halaman register. Akun admin harus
 sudah ada di tabel users dengan role = 'admin'. Halaman register hanya
 membuat akun dengan role 'klien'.
 
+Cara menjalankan versi SPA (Vue 3 + Vite) berbeda dan butuh dua proses;
+langkahnya ada di bagian 16 B.
+
 
 ------------------------------------------------------------------------
 3. STRUKTUR FILE
@@ -43,9 +49,17 @@ membuat akun dengan role 'klien'.
 expense_tracker/
 |
 |-- readme.txt ................. dokumen ini
+|-- README.md .................. ringkasan repo + screenshot dashboard
 |-- index.php .................. HALAMAN UTAMA (satu file, dua tampilan)
 |                                 - role admin  -> dashboard admin
 |                                 - role klien  -> dashboard klien
+|
+|-- docs/
+|   |-- screenshots/ ........... dashboard-admin.png, dashboard-klien.png
+|                                 (gambar yang tampil di README.md)
+|
+|-- api/ ....................... endpoint JSON untuk SPA (rincian: bagian 16)
+|-- frontend/ .................. SPA Vue 3 + Vite (rincian: bagian 16)
 |
 |-- config/
 |   |-- koneksi.php ............ koneksi mysqli ke db_keuangan
@@ -460,7 +474,7 @@ B. CARA MENJALANKAN (dua terminal)
       http://localhost/expense_tracker/. Kalau Apache mati, jalankan dari
       folder project:
          C:\xampp\php\php.exe -S 127.0.0.1:8000 -t .
-   2. Frontend:
+   2. Frontend (butuh Node.js 20.19+ atau 22.12+, syarat Vite 7):
          cd frontend
          npm install          (sekali saja)
          API_TARGET=http://127.0.0.1:8000 npm run dev
