@@ -33,7 +33,7 @@ Aplikasi pencatatan keuangan pribadi dengan dua peran: **admin** (mengelola sist
 
 ## Cara menjalankan
 
-Prasyarat: XAMPP (Apache + PHP 8 + MySQL/MariaDB) dan Node.js 20.19+ (dibutuhkan Vite 7).
+Prasyarat: XAMPP (Apache + PHP 8 + MySQL/MariaDB) dan Node.js 20.19+ atau 22.12+ (syarat Vite 7).
 
 1. **Letakkan proyek** di dalam `htdocs`, misalnya `C:\xampp\htdocs\expense_tracker`.
 2. **Nyalakan Apache dan MySQL** dari XAMPP Control Panel.
