@@ -457,7 +457,8 @@ A. STRUKTUR BARU
      users.php          admin: daftar/detail/status/hapus pengguna
      statistik.php      admin: statistik global per bulan + proporsi kategori + tren 12 bulan
      target.php         klien: target anggaran
-     pesan.php          pesan bantuan (publik kirim/lihat, admin balas/hapus)
+     pesan.php          pesan bantuan (kirim wajib login, identitas dari session;
+                        lihat riwayat publik; admin balas/hapus)
      register.php       pendaftaran akun klien (publik)
 
    frontend/            SPA Vue 3 + Vite + Vue Router + Pinia
@@ -498,7 +499,10 @@ C. STATUS FITUR YANG SUDAH DIPINDAHKAN KE SPA
        (tambah/ubah/hapus), daftar pengguna (cari, detail, blokir/aktifkan,
        hapus), kelola transaksi semua klien (ubah/hapus), ekspor laporan
    [x] Pusat bantuan klien (kirim pesan + lihat balasan admin)
-   [ ] Verifikasi email pengirim pesan bantuan (masih seperti versi lama)
+   [x] Identitas pengirim pesan bantuan diambil dari session (user_id) yang
+       di-join ke tabel users, bukan dari email yang diketik di form. Status
+       akun tidak diperiksa saat kirim, supaya klien yang baru diblokir tetap
+       bisa mengirim banding dengan session yang masih ada.
    [ ] Token CSRF (mitigasi saat ini: POST/PUT wajib JSON + SameSite Lax)
 
 D. ATURAN KEAMANAN API

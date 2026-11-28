@@ -40,8 +40,8 @@ async function kirim() {
   error.value = ''
   sukses.value = ''
 
-  if (!email.value.trim()) {
-    error.value = 'Masukkan email akun Anda terlebih dahulu!'
+  if (!auth.user && !email.value.trim()) {
+    error.value = 'Masuk ke akun Anda terlebih dahulu untuk mengirim pesan.'
     return
   }
   if (!pesanBaru.value.trim()) {
@@ -51,9 +51,10 @@ async function kirim() {
 
   sedang.value = true
   try {
+    // Server memakai identitas dari session, bukan email di body.
     const hasil = await api('/api/pesan.php', {
       method: 'POST',
-      body: { email_klien: email.value.trim(), pesan: pesanBaru.value.trim() },
+      body: { pesan: pesanBaru.value.trim() },
     })
     pesanBaru.value = ''
     sukses.value = hasil.message || 'Pesan berhasil dikirim ke Administrator!'
@@ -78,7 +79,11 @@ async function kirim() {
       <form @submit.prevent="kirim">
         <div class="form-group">
           <label for="emailKlien">Email Akun Anda</label>
+          <p v-if="auth.user" class="email-terkunci">
+            {{ auth.user.email }} <small>(pesan dikirim dari akun yang sedang masuk)</small>
+          </p>
           <input
+            v-else
             id="emailKlien"
             v-model.trim="email"
             type="email"
@@ -207,6 +212,20 @@ async function kirim() {
   font-size: 0.9rem;
   font-family: inherit;
   resize: vertical;
+}
+
+.email-terkunci {
+  margin: 0;
+  padding: 0.7rem 0.75rem;
+  background: #f4f6f9;
+  border: 1px solid #d2d6de;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #333333;
+}
+
+.email-terkunci small {
+  color: #888888;
 }
 
 .alert-error {

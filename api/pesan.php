@@ -2,13 +2,15 @@
 /**
  * GET    /api/pesan.php?email=klien123@gmail.com  -> riwayat pesan (publik)
  * GET    /api/pesan.php                           -> semua pesan (admin)
- * POST   /api/pesan.php    { email_klien, pesan } -> kirim pesan (publik)
+ * POST   /api/pesan.php    { pesan }              -> kirim pesan (wajib login)
  * PUT    /api/pesan.php    { id, balasan }        -> balas pesan (admin)
  * DELETE /api/pesan.php?id=3                      -> hapus pesan (admin)
  *
- * GET ?email= dan POST sengaja publik, meniru auth/hubungi_admin.php lama:
- * akun yang sedang diblokir tetap harus bisa mengirim banding tanpa login.
- * Validasi email memastikan hanya email klien terdaftar yang bisa dipakai.
+ * Identitas pengirim TIDAK diambil dari body, melainkan dari session
+ * (user_id) yang di-join ke tabel users, sehingga email kiriman browser
+ * tidak bisa dipakai untuk mengatasnamakan akun lain.
+ *
+ * GET ?email= masih publik, meniru auth/hubungi_admin.php lama.
  *
  * Keterbatasan yang diwarisi dari aplikasi lama: siapa pun yang tahu email
  * seorang klien bisa melihat riwayat pesannya. Jangan dipakai untuk data
@@ -32,6 +34,51 @@ function payload_pesan(array $row): array
         'balasan'      => $row['balasan'] !== null ? (string) $row['balasan'] : null,
         'status_pesan' => (string) $row['status_pesan'],
         'created_at'   => (string) ($row['created_at'] ?? ''),
+    ];
+}
+
+/**
+ * Identitas klien pengirim pesan, diambil dari session lalu di-join ke tabel
+ * users. Body kiriman browser tidak dipakai sama sekali, jadi pesan tidak bisa
+ * dikirim atas nama akun lain.
+ *
+ * Status akun sengaja tidak diperiksa: klien yang baru diblokir tetap boleh
+ * mengirim banding memakai session yang masih ada.
+ *
+ * @return array{id: int, nama: string, email: string}
+ */
+function klien_dari_session(mysqli $conn): array
+{
+    if (!sesi_aktif()) {
+        kirim_error('Anda belum masuk. Silakan login untuk mengirim pesan.', 401, [
+            'code' => 'belum_login',
+        ]);
+    }
+
+    $stmt = $conn->prepare("SELECT id, nama, email, role FROM users WHERE id = ?");
+    $id   = sesi_user_id();
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    if (!$row) {
+        akhiri_sesi();
+        kirim_error('Sesi berakhir atau akun Anda tidak aktif lagi. Silakan masuk kembali.', 401, [
+            'code' => 'sesi_berakhir',
+        ]);
+    }
+
+    if (($row['role'] ?? '') !== 'klien') {
+        kirim_error('Pusat bantuan hanya untuk akun klien.', 403, [
+            'code' => 'butuh_role',
+        ]);
+    }
+
+    return [
+        'id'    => (int) $row['id'],
+        'nama'  => (string) $row['nama'],
+        'email' => (string) $row['email'],
     ];
 }
 
@@ -96,20 +143,13 @@ if ($method === 'GET') {
     kirim_json(['ok' => true, 'pesan' => $daftar]);
 }
 
-// ---------------------------------------------------------------- POST (publik)
+// ---------------------------------------------------------------- POST (wajib login)
 if ($method === 'POST') {
     wajib_json('POST');
 
     $input = baca_input();
-    $email = trim((string) ($input['email_klien'] ?? ''));
     $pesan = trim((string) ($input['pesan'] ?? ''));
 
-    if ($email === '') {
-        kirim_error('Masukkan email akun Anda terlebih dahulu!', 422, ['field' => 'email_klien']);
-    }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        kirim_error('Format email tidak valid!', 422, ['field' => 'email_klien']);
-    }
     if ($pesan === '') {
         kirim_error('Isi pesan tidak boleh kosong.', 422, ['field' => 'pesan']);
     }
@@ -117,7 +157,10 @@ if ($method === 'POST') {
         kirim_error('Pesan maksimal 5000 karakter.', 422, ['field' => 'pesan']);
     }
 
-    $nama = klien_dari_email($conn, $email);
+    // Email & nama pengirim datang dari session + tabel users, bukan dari body.
+    $klien = klien_dari_session($conn);
+    $email = (string) $klien['email'];
+    $nama  = (string) $klien['nama'];
 
     $stmt = $conn->prepare(
         "INSERT INTO pesan_bantuan (email_klien, nama_klien, pesan) VALUES (?, ?, ?)"
