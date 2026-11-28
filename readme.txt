@@ -457,8 +457,8 @@ A. STRUKTUR BARU
      users.php          admin: daftar/detail/status/hapus pengguna
      statistik.php      admin: statistik global per bulan + proporsi kategori + tren 12 bulan
      target.php         klien: target anggaran
-     pesan.php          pesan bantuan (kirim wajib login, identitas dari session;
-                        lihat riwayat publik; admin balas/hapus)
+     pesan.php          pesan bantuan (wajib login: klien hanya melihat riwayat
+                        miliknya, admin melihat semua; identitas dari session)
      register.php       pendaftaran akun klien (publik)
 
    frontend/            SPA Vue 3 + Vite + Vue Router + Pinia

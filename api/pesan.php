@@ -1,16 +1,15 @@
 <?php
 /**
- * GET    /api/pesan.php?email=klien123@gmail.com  -> riwayat pesan (publik)
- * GET    /api/pesan.php                           -> semua pesan (admin)
+ * GET    /api/pesan.php                           -> riwayat sendiri (klien) /
+ *                                                    semua pesan (admin) — wajib login
  * POST   /api/pesan.php    { pesan }              -> kirim pesan (wajib login)
  * PUT    /api/pesan.php    { id, balasan }        -> balas pesan (admin)
  * DELETE /api/pesan.php?id=3                      -> hapus pesan (admin)
  *
- * Identitas pengirim TIDAK diambil dari body, melainkan dari session
- * (user_id) yang di-join ke tabel users, sehingga email kiriman browser
- * tidak bisa dipakai untuk mengatasnamakan akun lain.
- *
- * GET ?email= masih publik, meniru auth/hubungi_admin.php lama.
+ * Identitas pembaca/pengirim TIDAK diambil dari body atau query, melainkan
+ * dari session (user_id) yang di-join ke tabel users, sehingga email kiriman
+ * browser tidak bisa dipakai untuk membaca pesan atau mengatasnamakan akun
+ * lain. Admin tetap bisa membaca seluruh pesan lewat kotak masuk.
  *
  * Keterbatasan yang diwarisi dari aplikasi lama: siapa pun yang tahu email
  * seorang klien bisa melihat riwayat pesannya. Jangan dipakai untuk data
@@ -82,65 +81,42 @@ function klien_dari_session(mysqli $conn): array
     ];
 }
 
-/** Cari nama klien berdasarkan email; kirim 404 kalau tidak terdaftar. */
-function klien_dari_email(mysqli $conn, string $email): string
-{
-    $stmt = $conn->prepare(
-        "SELECT nama FROM users WHERE email = ? AND role = 'klien'"
-    );
-    $stmt->bind_param('s', $email);
-    $stmt->execute();
-    $row = $stmt->get_result()->fetch_assoc();
-    $stmt->close();
-
-    if (!$row) {
-        kirim_error('Email tersebut tidak ditemukan dalam sistem klien.', 404, [
-            'code'  => 'email_tidak_terdaftar',
-            'field' => 'email_klien',
-        ]);
-    }
-
-    return (string) $row['nama'];
-}
-
-// ---------------------------------------------------------------- GET
+// ---------------------------------------------------------------- GET (wajib login)
 if ($method === 'GET') {
-    $email = trim((string) ($_GET['email'] ?? ''));
+    $user = wajib_login($conn);
 
-    if ($email !== '') {
-        $nama = klien_dari_email($conn, $email);
-
-        $stmt = $conn->prepare(
-            "SELECT * FROM pesan_bantuan WHERE email_klien = ?
-             ORDER BY created_at DESC, id DESC"
-        );
-        $stmt->bind_param('s', $email);
-        $stmt->execute();
-        $hasil  = $stmt->get_result();
+    // Admin: kotak masuk seluruh pesan.
+    if (($user['role'] ?? '') === 'admin') {
+        $hasil  = $conn->query("SELECT * FROM pesan_bantuan ORDER BY created_at DESC, id DESC");
         $daftar = [];
         while ($row = $hasil->fetch_assoc()) {
             $daftar[] = payload_pesan($row);
         }
-        $stmt->close();
 
-        kirim_json([
-            'ok'         => true,
-            'nama_klien' => $nama,
-            'pesan'      => $daftar,
-        ]);
+        kirim_json(['ok' => true, 'pesan' => $daftar]);
     }
 
-    // Tanpa email = kotak masuk admin.
-    $admin = wajib_login($conn);
-    wajib_role_api(['admin'], $admin);
+    // Klien: hanya riwayat pesan miliknya sendiri (email dari session).
+    $email = (string) $user['email'];
 
-    $hasil  = $conn->query("SELECT * FROM pesan_bantuan ORDER BY created_at DESC, id DESC");
+    $stmt = $conn->prepare(
+        "SELECT * FROM pesan_bantuan WHERE email_klien = ?
+         ORDER BY created_at DESC, id DESC"
+    );
+    $stmt->bind_param('s', $email);
+    $stmt->execute();
+    $hasil  = $stmt->get_result();
     $daftar = [];
     while ($row = $hasil->fetch_assoc()) {
         $daftar[] = payload_pesan($row);
     }
+    $stmt->close();
 
-    kirim_json(['ok' => true, 'pesan' => $daftar]);
+    kirim_json([
+        'ok'         => true,
+        'nama_klien' => (string) $user['nama'],
+        'pesan'      => $daftar,
+    ]);
 }
 
 // ---------------------------------------------------------------- POST (wajib login)

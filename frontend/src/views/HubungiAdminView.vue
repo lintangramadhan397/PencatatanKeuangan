@@ -7,7 +7,6 @@ import { formatTanggalWaktu } from '@/utils/format'
 
 const auth = useAuthStore()
 
-const email = ref(auth.user?.email ?? '')
 const pesanBaru = ref('')
 const riwayat = ref([])
 const namaKlien = ref('')
@@ -19,15 +18,16 @@ const sudahCari = ref(false)
 async function muatRiwayat() {
   error.value = ''
 
-  if (!email.value.trim()) {
-    error.value = 'Masukkan email akun Anda terlebih dahulu!'
+  if (!auth.user) {
+    error.value = 'Masuk ke akun Anda terlebih dahulu untuk melihat riwayat pesan.'
     return
   }
 
   try {
-    const hasil = await api(`/api/pesan.php?email=${encodeURIComponent(email.value.trim())}`)
+    // Tanpa parameter email: server memakai akun dari session.
+    const hasil = await api('/api/pesan.php')
     riwayat.value = hasil.pesan
-    namaKlien.value = hasil.nama_klien
+    namaKlien.value = hasil.nama_klien ?? auth.user?.nama ?? ''
     sudahCari.value = true
   } catch (err) {
     riwayat.value = []
@@ -40,7 +40,7 @@ async function kirim() {
   error.value = ''
   sukses.value = ''
 
-  if (!auth.user && !email.value.trim()) {
+  if (!auth.user) {
     error.value = 'Masuk ke akun Anda terlebih dahulu untuk mengirim pesan.'
     return
   }
@@ -73,23 +73,21 @@ async function kirim() {
       <h2>Pusat Bantuan &amp; Status Pesan</h2>
       <p class="subtitle">Kirim permohonan atau cek balasan dari Administrator.</p>
 
+      <p v-if="!auth.user" class="alert-error">
+        Anda belum masuk. <RouterLink to="/login">Masuk</RouterLink> untuk mengirim pesan
+        dan melihat riwayat.
+      </p>
+
       <p v-if="error" class="alert-error">{{ error }}</p>
       <p v-if="sukses" class="alert-success">✅ {{ sukses }}</p>
 
       <form @submit.prevent="kirim">
-        <div class="form-group">
-          <label for="emailKlien">Email Akun Anda</label>
-          <p v-if="auth.user" class="email-terkunci">
-            {{ auth.user.email }} <small>(pesan dikirim dari akun yang sedang masuk)</small>
+        <div v-if="auth.user" class="form-group">
+          <label>Email Akun Anda</label>
+          <p class="email-terkunci">
+            {{ auth.user.email }}
+            <small>(pesan dan riwayat terikat ke akun yang sedang masuk)</small>
           </p>
-          <input
-            v-else
-            id="emailKlien"
-            v-model.trim="email"
-            type="email"
-            placeholder="Masukkan email terdaftar"
-            required
-          />
         </div>
 
         <div class="form-group">
