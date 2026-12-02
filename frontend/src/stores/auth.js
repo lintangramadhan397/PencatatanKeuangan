@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { api, setCsrfToken } from '@/api/client'
+import { api, muatTokenCsrf, setCsrfToken } from '@/api/client'
 
 /**
  * Store auth: satu sumber kebenaran untuk "siapa yang sedang login".
@@ -58,8 +58,11 @@ export const useAuthStore = defineStore('auth', {
         await api('/api/logout.php', { method: 'POST', body: {} })
       } finally {
         this.user = null
-        // Session di server sudah dihancurkan; token lama tidak berlaku lagi.
+        // Session di server sudah dihancurkan, jadi token lama tidak berlaku.
+        // Ambil token baru untuk session kosong supaya permintaan berikutnya
+        // (mis. login) tidak perlu ditolak 403 CSRF lebih dulu.
         setCsrfToken(null)
+        await muatTokenCsrf()
       }
     },
   },
