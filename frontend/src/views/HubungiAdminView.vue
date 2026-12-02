@@ -141,7 +141,7 @@ async function kirim() {
         </div>
       </template>
 
-      <div class="auth-footer">
+      <div v-if="!auth.user" class="auth-footer">
         <RouterLink to="/login">← Kembali ke Halaman Login</RouterLink>
       </div>
     </div>
