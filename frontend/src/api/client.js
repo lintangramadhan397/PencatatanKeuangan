@@ -4,6 +4,9 @@
  * - credentials: 'include' -> cookie session EFINANCE_SESSID ikut terkirim.
  * - Content-Type: application/json -> syarat endpoint POST di api/bootstrap.php
  *   (sekaligus penangkal CSRF lewat form biasa).
+ * - X-CSRF-Token -> token dari session (lihat wajib_csrf() di
+ *   api/bootstrap.php), wajib untuk POST/PUT/DELETE. Token didapat dari
+ *   /api/session.php dan /api/login.php.
  * - Semua error diubah menjadi ApiError supaya komponen cukup menangkap satu tipe.
  */
 
@@ -16,18 +19,51 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, { method = 'GET', body } = {}) {
+/** Token CSRF session aktif; null sebelum /api/session.php atau login dipanggil. */
+let csrfToken = null
+
+/** Simpan token CSRF dari balasan server (session.php / login.php). */
+export function setCsrfToken(token) {
+  csrfToken = typeof token === 'string' && token !== '' ? token : null
+}
+
+/**
+ * Ambil token CSRF terbaru dari server. Dipakai saat token lama ditolak
+ * (mis. session habis lalu login ulang di tab lain).
+ */
+export async function muatTokenCsrf() {
+  try {
+    const response = await fetch('/api/session.php', {
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    })
+    const data = await response.json()
+    setCsrfToken(data?.csrf_token)
+    return csrfToken
+  } catch {
+    return null
+  }
+}
+
+/** Satu kali percobaan request; mengembalikan respons mentah + body JSON. */
+async function kirimPermintaan(path, method, body) {
+  const headers = {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'fetch',
+  }
+
+  if (csrfToken && method !== 'GET') {
+    headers['X-CSRF-Token'] = csrfToken
+  }
+
   let response
 
   try {
     response = await fetch(path, {
       method,
       credentials: 'include',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-        'X-Requested-With': 'fetch',
-      },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
@@ -45,6 +81,19 @@ export async function api(path, { method = 'GET', body } = {}) {
       `Balasan server bukan JSON (HTTP ${response.status}). Periksa log Apache/PHP.`,
       response.status,
     )
+  }
+
+  return { response, data }
+}
+
+export async function api(path, { method = 'GET', body } = {}) {
+  let { response, data } = await kirimPermintaan(path, method, body)
+
+  // Token kedaluwarsa/hilang: ambil token baru sekali, lalu ulangi permintaan.
+  if (response.status === 403 && data?.code === 'csrf_tidak_valid' && method !== 'GET') {
+    if (await muatTokenCsrf()) {
+      ;({ response, data } = await kirimPermintaan(path, method, body))
+    }
   }
 
   if (!response.ok) {

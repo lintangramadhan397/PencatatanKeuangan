@@ -53,6 +53,7 @@ if (!password_verify($password, (string) $user['password'])) {
 mulai_sesi_pengguna($user);
 
 kirim_json([
-    'ok'   => true,
-    'user' => payload_user($user),
+    'ok'         => true,
+    'user'       => payload_user($user),
+    'csrf_token' => csrf_token(),
 ]);

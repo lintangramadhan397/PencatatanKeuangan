@@ -363,8 +363,10 @@ auth/logout.php                  |  ya   |  ya   | ya (tanpa efek)
 ------------------------------------------------------------------------
 14. CATATAN TEKNIS & KETERBATASAN YANG DIKETAHUI
 ------------------------------------------------------------------------
-1. Belum ada proteksi token CSRF. Operasi hapus/blokir memakai
-   tautan GET (?id=...), sehingga bisa dipicu dari halaman lain.
+1. Halaman PHP lama belum punya proteksi token CSRF; operasi
+   hapus/blokir di sana memakai tautan GET (?id=...), sehingga bisa
+   dipicu dari halaman lain. Khusus endpoint JSON di api/ yang dipakai
+   SPA, POST/PUT/DELETE sekarang wajib header X-CSRF-Token (lihat §16 C).
 2. Nominal di form diisi sebagai teks berformat ribuan lalu dibersihkan
    di server; validasi sisi server masih minimal (belum ada cek > 0
    di transaksi/tambah.php).
@@ -450,7 +452,7 @@ versi SPA (Single Page Application) Vue 3 yang memakai DATABASE YANG SAMA
 
 A. STRUKTUR BARU
    api/                 endpoint JSON (tidak pernah mencetak HTML)
-     bootstrap.php      session + koneksi + helper balasan JSON
+     bootstrap.php      session + koneksi + helper balasan JSON + guard CSRF
      login.php, logout.php, session.php
      kategori.php       master kategori (GET semua login, tulis admin)
      transaksi.php      transaksi + ringkasan + filter bulan/rentang, perbandingan + tren 12 bulan
@@ -466,7 +468,8 @@ A. STRUKTUR BARU
                         Detail Pengguna, Pusat Bantuan
      src/components/    form & tabel transaksi, widget anggaran, grafik,
                         kelola kategori, daftar pengguna, kotak pesan
-     src/api/client.js  pembungkus fetch (cookie session ikut terkirim)
+     src/api/client.js  pembungkus fetch (cookie session + header
+                        X-CSRF-Token ikut terkirim)
      src/stores/auth.js status login terpusat (Pinia)
      src/utils/         format Rupiah/tanggal, warna kategori, ekspor
 
@@ -503,7 +506,16 @@ C. STATUS FITUR YANG SUDAH DIPINDAHKAN KE SPA
        di-join ke tabel users, bukan dari email yang diketik di form. Status
        akun tidak diperiksa saat kirim, supaya klien yang baru diblokir tetap
        bisa mengirim banding dengan session yang masih ada.
-   [ ] Token CSRF (mitigasi saat ini: POST/PUT wajib JSON + SameSite Lax)
+   [x] Token CSRF untuk POST/PUT/DELETE di api/. Token 32 byte per session
+       dibuat server (csrf_token() di api/bootstrap.php) dan dikirim lewat
+       /api/session.php serta /api/login.php. Frontend menyimpannya di
+       src/api/client.js dan mengirim balik header X-CSRF-Token; server
+       membandingkannya dengan hash_equals() dan menjawab 403 code
+       "csrf_tidak_valid" bila beda/kosong. Header diperiksa oleh
+       wajib_json() (POST/PUT) dan wajib_csrf() (DELETE). Bila token
+       kedaluwarsa, client.js mengambil token baru sekali lalu mengulang
+       permintaan. Lapisan lain tetap ada: POST/PUT wajib JSON +
+       cookie session SameSite Lax.
 
 D. ATURAN KEAMANAN API
    - Semua endpoint data wajib login; memakai session yang sama
@@ -517,6 +529,12 @@ D. ATURAN KEAMANAN API
    - Menghapus pengguna ikut menghapus transaksi miliknya dalam satu
      transaksi database.
    - Password tidak pernah dikirim ke browser (payload_user).
+   - POST/PUT/DELETE wajib menyertakan header X-CSRF-Token yang cocok
+     dengan token di session (didapat dari /api/session.php atau
+     /api/login.php). Tanpa token atau token salah dijawab
+     403 { code: "csrf_tidak_valid" }. GET tidak butuh token.
+   - Token dibuat ulang saat session baru dibuat dan ikut hilang saat
+     logout/session dihancurkan, jadi tidak bisa dipakai ulang.
 
 E. CATATAN
    - File PHP lama TIDAK dihapus/diubah; halaman lama tetap berfungsi.

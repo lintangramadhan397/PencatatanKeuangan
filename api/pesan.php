@@ -208,6 +208,8 @@ if ($method === 'PUT') {
 
 // ---------------------------------------------------------------- DELETE
 if ($method === 'DELETE') {
+    wajib_csrf();
+
     $admin = wajib_login($conn);
     wajib_role_api(['admin'], $admin);
 

@@ -8,6 +8,9 @@
  *
  *   { ok, authenticated: false, user: null }
  *   { ok, authenticated: true, user: {...} }
+ *
+ * Balasan selalu menyertakan csrf_token untuk header X-CSRF-Token pada
+ * permintaan POST/PUT/DELETE berikutnya (lihat wajib_csrf() di bootstrap.php).
  */
 
 declare(strict_types=1);
@@ -22,4 +25,5 @@ kirim_json([
     'ok'            => true,
     'authenticated' => $user !== null,
     'user'          => $user === null ? null : payload_user($user),
+    'csrf_token'    => csrf_token(),
 ]);

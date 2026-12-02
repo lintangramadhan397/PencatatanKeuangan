@@ -14,6 +14,8 @@
  * Content-Type: application/json. Form HTML biasa tidak bisa mengirim
  * header itu tanpa CORS preflight, sehingga permintaan lintas situs
  * (CSRF sederhana) ikut tertolak.
+ * Selain itu POST/PUT/DELETE wajib menyertakan header X-CSRF-Token yang
+ * cocok dengan token di session (csrf_token()/wajib_csrf() di bawah).
  */
 
 declare(strict_types=1);
@@ -64,6 +66,45 @@ function wajib_json(string $method = 'POST'): void
     $tipe = $_SERVER['CONTENT_TYPE'] ?? '';
     if (stripos($tipe, 'application/json') === false) {
         kirim_error('Content-Type harus application/json.', 415);
+    }
+
+    // Token CSRF diperiksa setelah tipe konten supaya form biasa sudah
+    // tertolak lebih dulu (415), lalu permintaan JSON tanpa token jadi 403.
+    wajib_csrf();
+}
+
+/**
+ * Token CSRF milik session saat ini. Dibuat sekali lalu dipakai ulang.
+ * Dikirim ke browser lewat /api/session.php dan /api/login.php; frontend
+ * mengirimkannya balik di header X-CSRF-Token untuk POST/PUT/DELETE.
+ */
+function csrf_token(): string
+{
+    if (!isset($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token']) || $_SESSION['csrf_token'] === '') {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['csrf_token'];
+}
+
+/**
+ * Guard CSRF untuk request yang mengubah data (POST/PUT/DELETE).
+ * Token dibandingkan dengan isi session memakai hash_equals() supaya
+ * perbandingannya tidak bisa ditebak lewat timing. Permintaan dari halaman
+ * lain tidak bisa membaca token ini (cookie session HttpOnly + SameSite Lax),
+ * jadi tidak bisa memalsukan aksi atas nama pengguna yang sedang login.
+ */
+function wajib_csrf(): void
+{
+    $dikirim   = (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+    $tersimpan = (string) ($_SESSION['csrf_token'] ?? '');
+
+    if ($tersimpan === '' || $dikirim === '' || !hash_equals($tersimpan, $dikirim)) {
+        kirim_error(
+            'Token keamanan (CSRF) tidak valid atau sudah kedaluwarsa. Muat ulang halaman lalu coba lagi.',
+            403,
+            ['code' => 'csrf_tidak_valid']
+        );
     }
 }
 

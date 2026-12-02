@@ -186,6 +186,8 @@ if ($method === 'PUT') {
 
 // ---------------------------------------------------------------- DELETE
 if ($method === 'DELETE') {
+    wajib_csrf();
+
     wajib_role_api(['admin'], $user);
 
     $id = (int) ($_GET['id'] ?? 0);

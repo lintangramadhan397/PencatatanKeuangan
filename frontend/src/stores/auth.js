@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { api } from '@/api/client'
+import { api, setCsrfToken } from '@/api/client'
 
 /**
  * Store auth: satu sumber kebenaran untuk "siapa yang sedang login".
@@ -33,6 +33,7 @@ export const useAuthStore = defineStore('auth', {
       try {
         const data = await api('/api/session.php')
         this.user = data?.authenticated ? data.user : null
+        setCsrfToken(data?.csrf_token)
       } catch {
         this.user = null
       } finally {
@@ -47,6 +48,7 @@ export const useAuthStore = defineStore('auth', {
         body: { login, password },
       })
       this.user = data.user
+      setCsrfToken(data?.csrf_token)
       this.initialized = true
       return this.user
     },
@@ -56,6 +58,8 @@ export const useAuthStore = defineStore('auth', {
         await api('/api/logout.php', { method: 'POST', body: {} })
       } finally {
         this.user = null
+        // Session di server sudah dihancurkan; token lama tidak berlaku lagi.
+        setCsrfToken(null)
       }
     },
   },
